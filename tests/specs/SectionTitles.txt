@@ -1,0 +1,69 @@
+!! should collapse the space after the marker of a section title !!
+=   Document Title
+
+==    Section
+
+===	Subsection
+
+#  Markdown Style
+
+[expect]
+= Document Title
+
+== Section
+
+=== Subsection
+
+# Markdown Style
+
+!! should leave a line that only looks like a title in a paragraph !!
+Some text
+==   Not a title
+
+[expect]
+Some text
+==   Not a title
+
+!! should leave a line that only looks like a title in a delimited block !!
+====
+==   Not a section
+====
+
+[expect]
+====
+==   Not a section
+====
+
+!! should format a discrete title in a delimited block !!
+====
+[discrete]
+==   Heading
+====
+
+[expect]
+====
+[discrete]
+== Heading
+====
+
+!! should keep the lines of a two line section title !!
+Section
+-------
+*   item
+
+[expect]
+Section
+-------
+* item
+
+!! should read a two line title before a listing block !!
+Code
+----
+
+*   item
+
+[expect]
+Code
+----
+
+* item

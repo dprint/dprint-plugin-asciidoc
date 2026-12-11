@@ -1,0 +1,72 @@
+!! should keep a verbatim paragraph to the next blank line !!
+[source]
+some code
+----
+*   not a list
+
+
+*   item
+
+[expect]
+[source]
+some code
+----
+*   not a list
+
+* item
+
+!! should end a verbatim paragraph at a list continuation !!
+[literal]
+text
++
+*   paragraph text
+
+[expect]
+[literal]
+text
++
+*   paragraph text
+
+!! should read a block macro as its own block !!
+image::logo.png[]
+*   item
+
+[expect]
+image::logo.png[]
+* item
+
+!! should keep a paragraph going after an ignored range within it !!
+Text
+// dprint-ignore-start
+// dprint-ignore-end
+*   still text
+
+[expect]
+Text
+// dprint-ignore-start
+// dprint-ignore-end
+*   still text
+
+!! should read the document title with attributes as the header !!
+[comment]
+=   Title
+Author    Name
+*   revision
+
+[expect]
+[comment]
+= Title
+Author    Name
+*   revision
+
+!! should end the header after the author and revision lines !!
+= Title
+Author Name
+v1.0
+*   item
+
+[expect]
+= Title
+Author Name
+v1.0
+* item

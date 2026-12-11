@@ -1,0 +1,107 @@
+!! should format the markers of list items !!
+*   one
+**    nested
+  *  indented
+-   dash
+.    ordered
+1.   numbered
+b.   lettered
+iv)  roman
+
+[expect]
+* one
+** nested
+  * indented
+- dash
+. ordered
+1. numbered
+b. lettered
+iv) roman
+
+!! should keep the text after the first line of a list item !!
+* one
+    continued    text
+*   two
+
+[expect]
+* one
+    continued    text
+* two
+
+!! should leave a line that only looks like a list item in a paragraph !!
+Text
+*   not an item
+
+[expect]
+Text
+*   not an item
+
+!! should leave a thematic break !!
+*  *  *
+
+[expect]
+*  *  *
+
+!! should format list items attached to a list item !!
+* one
++
+--
+*   nested
+--
+*   two
+
+[expect]
+* one
++
+--
+* nested
+--
+* two
+
+!! should leave description and callout lists !!
+term::    definition
+*   nested
+<1>   callout
+
+[expect]
+term::    definition
+* nested
+<1>   callout
+
+!! should leave literal paragraphs !!
+* one
+
+  literal   text
+  *   more
+
+[expect]
+* one
+
+  literal   text
+  *   more
+
+!! should keep the indentation of a list item !!
+* one
+
+  *   two
+
+[expect]
+* one
+
+  * two
+
+!! should keep the indentation of list items attached to a list item !!
+* one
++
+  **   nested
+  **   nested
++
+Attached to the list item.
+
+[expect]
+* one
++
+  ** nested
+  ** nested
++
+Attached to the list item.

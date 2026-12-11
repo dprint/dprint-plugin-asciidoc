@@ -1,0 +1,68 @@
+!! should format the attribute entries of the header !!
+= Title
+Author Name <author@example.com>
+v1.0, 2026-01-01
+:toc:      left
+:description:   A long value \
+    that continues   here
+:sectnums:
+
+Body.
+
+[expect]
+= Title
+Author Name <author@example.com>
+v1.0, 2026-01-01
+:toc: left
+:description: A long value \
+    that continues   here
+:sectnums:
+
+Body.
+
+!! should never add a blank line within the header !!
+= Title
+:a:   1
+// comment
+:b:   2
+[expect]
+= Title
+:a: 1
+// comment
+:b: 2
+
+!! should format attribute entries in the body !!
+Text.
+
+:name:    value
+
+[expect]
+Text.
+
+:name: value
+
+!! should leave an attribute entry within a paragraph !!
+Text.
+:name:    value
+
+[expect]
+Text.
+:name:    value
+
+!! should keep the lines after a header attribute entry that continues !!
+= Title
+:a:   b +
+c
+
+
+   text
+*   item
+
+[expect]
+= Title
+:a: b +
+c
+
+
+   text
+*   item

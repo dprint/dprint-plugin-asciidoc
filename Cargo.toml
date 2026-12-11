@@ -1,0 +1,33 @@
+[package]
+name = "dprint-plugin-asciidoc"
+version = "0.0.1"
+authors = ["David Sherret <dsherret@gmail.com>"]
+edition = "2024"
+keywords = ["formatting", "formatter", "asciidoc"]
+license = "MIT"
+repository = "https://github.com/dprint/dprint-plugin-asciidoc"
+description = "AsciiDoc formatter for dprint."
+
+[lib]
+crate-type = ["lib", "cdylib"]
+
+[profile.release]
+opt-level = 3
+debug = false
+lto = true
+codegen-units = 1
+debug-assertions = false
+overflow-checks = false
+panic = "abort"
+
+[features]
+wasm = ["serde_json", "dprint-core/wasm"]
+
+[dependencies]
+dprint-core = { version = "0.80.8", default-features = false }
+serde = { version = "1.0.210", features = ["derive"] }
+serde_json = { version = "1.0", optional = true }
+
+[dev-dependencies]
+dprint-development = "0.12.3"
+serde_json = { version = "1.0" }

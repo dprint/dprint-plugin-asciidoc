@@ -1,0 +1,27 @@
+!! should leave the blocks around conditional directives !!
+ifdef::env-github[]
+*   one
+endif::[]
+ifndef::env-github[]
+*   two
+endif::[]
+
+*   three
+
+[expect]
+ifdef::env-github[]
+*   one
+endif::[]
+ifndef::env-github[]
+*   two
+endif::[]
+
+* three
+
+!! should continue a paragraph after an include directive !!
+include::partial.adoc[]
+*   item
+
+[expect]
+include::partial.adoc[]
+*   item

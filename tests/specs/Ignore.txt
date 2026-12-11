@@ -1,0 +1,59 @@
+!! should leave the block after a dprint-ignore comment !!
+// dprint-ignore
+*   one
+*   two
+
+*   three
+
+[expect]
+// dprint-ignore
+*   one
+*   two
+
+* three
+
+!! should leave the lines between dprint-ignore-start and dprint-ignore-end !!
+// dprint-ignore-start
+*   one
+
+
+==   Title
+// dprint-ignore-end
+
+*   two
+
+[expect]
+// dprint-ignore-start
+*   one
+
+
+==   Title
+// dprint-ignore-end
+
+* two
+
+!! should leave a compound block after a dprint-ignore comment !!
+// dprint-ignore because
+====
+
+*   one
+====
+
+[expect]
+// dprint-ignore because
+====
+
+*   one
+====
+
+!! should leave a file with a dprint-ignore-file comment !!
+// some comment
+// dprint-ignore-file
+
+==   Title
+
+[expect]
+// some comment
+// dprint-ignore-file
+
+==   Title

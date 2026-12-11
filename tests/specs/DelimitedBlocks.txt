@@ -1,0 +1,205 @@
+!! should keep the contents of verbatim blocks !!
+----
+*   code
+
+
+  more
+----
+
+....
+*   literal
+
+
+....
+
+++++
+<p>
+
+
+</p>
+++++
+
+////
+*   comment
+
+
+////
+
+|===
+| a   | b
+
+
+| c   | d
+|===
+
+[expect]
+----
+*   code
+
+
+  more
+----
+
+....
+*   literal
+
+
+....
+
+++++
+<p>
+
+
+</p>
+++++
+
+////
+*   comment
+
+
+////
+
+|===
+| a   | b
+
+
+| c   | d
+|===
+
+!! should format the contents of compound blocks !!
+====
+
+
+*   example
+
+
+text
+
+
+====
+
+****
+*   sidebar
+****
+
+____
+*   quote
+____
+
+[NOTE]
+--
+
+*   open
+--
+
+[expect]
+====
+* example
+
+text
+====
+
+****
+* sidebar
+****
+
+____
+* quote
+____
+
+[NOTE]
+--
+* open
+--
+
+!! should keep the contents of compound blocks with a verbatim style !!
+[verse]
+____
+*   stanza
+
+
+line
+____
+
+[source,ruby]
+--
+*   code
+--
+
+[expect]
+[verse]
+____
+*   stanza
+
+
+line
+____
+
+[source,ruby]
+--
+*   code
+--
+
+!! should end a compound block at the first line that matches its delimiter !!
+====
+----
+====
+*   item
+----
+
+[expect]
+====
+----
+====
+* item
+----
+
+!! should keep an unterminated verbatim block to the end !!
+----
+*   code
+
+
+[expect]
+----
+*   code
+
+!! should end a paragraph at a delimiter !!
+Some text
+----
+*   code
+----
+
+[expect]
+Some text
+----
+*   code
+----
+
+!! should keep the attributes of a block across blank lines !!
+[verse]
+
+
+____
+*   stanza
+____
+
+[expect]
+[verse]
+
+____
+*   stanza
+____
+
+!! should keep the contents of a fenced code block !!
+```ruby
+*   code
+
+
+```
+
+[expect]
+```ruby
+*   code
+
+
+```

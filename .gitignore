@@ -1,0 +1,8 @@
+/target
+deployment/npm/plugin.wasm
+deployment/npm/node_modules
+deployment/npm/LICENSE
+.claude
+.vscode
+# failing documents written by scripts/asciidoctor_check.ts
+fail-*.adoc

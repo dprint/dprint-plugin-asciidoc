@@ -1,0 +1,39 @@
+!! should remove trailing whitespace and collapse blank lines !!
+
+
+= Document Title   
+:toc:    left
+:icons:  font
+
+
+First paragraph   
+continues here.
+
+
+
+Second paragraph.
+
+
+[expect]
+= Document Title
+:toc: left
+:icons: font
+
+First paragraph
+continues here.
+
+Second paragraph.
+
+!! should keep a file that's already formatted !!
+= Title
+
+== Section
+
+Text.
+
+[expect]
+= Title
+
+== Section
+
+Text.

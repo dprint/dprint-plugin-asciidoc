@@ -1,0 +1,135 @@
+!! should keep the blank lines after a list continuation !!
+* one
++
+
+
+----
+code
+----
+
+[expect]
+* one
++
+
+
+----
+code
+----
+
+!! should keep the blank lines after a description list term without a definition !!
+term::
+
+
+[NOTE]
+Text.
+
+[expect]
+term::
+
+
+[NOTE]
+Text.
+
+!! should collapse the blank lines after a description list that ended !!
+term:: definition
+
+
+
+Paragraph.
+
+[expect]
+term:: definition
+
+Paragraph.
+
+!! should not read a section title within a list item !!
+* one
++
+==   Not a section
+
+[expect]
+* one
++
+==   Not a section
+
+!! should read a section title after a list !!
+* one
+
+==   Section
+
+[expect]
+* one
+
+== Section
+
+!! should leave an attribute entry within a list item !!
+* one
++
+:name:   value
+
+[expect]
+* one
++
+:name:   value
+
+!! should leave a block with a style within a list item !!
+* one
+[square]
+*   two
+
+[expect]
+* one
+[square]
+*   two
+
+!! should leave a list item after a verbatim paragraph within a list !!
+* one
++
+[source]
+code   here
+*   two
+
+[expect]
+* one
++
+[source]
+code   here
+*   two
+
+!! should not end a verbatim paragraph within a list at an item with another marker !!
+* one
++
+[source]
+code
+.   not an item
+
+[expect]
+* one
++
+[source]
+code
+.   not an item
+
+!! should read a thematic break after a list as an item !!
+* one
+
+- - -
+==   Text
+
+[expect]
+* one
+
+- - -
+==   Text
+
+!! should not change a list item into a section title !!
+Text.
+
+ **  x
+^^^^
+
+[expect]
+Text.
+
+ **  x
+^^^^
