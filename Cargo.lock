@@ -115,6 +115,7 @@ version = "0.0.1"
 dependencies = [
  "dprint-core",
  "dprint-development",
+ "memchr",
  "serde",
  "serde_json",
 ]
