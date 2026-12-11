@@ -1,6 +1,8 @@
 //! Recognizes the kinds of lines AsciiDoc gives meaning to, the way Asciidoctor does. Each
 //! function takes a line that has had its trailing whitespace removed (see `trim_line_end`).
 
+use std::borrow::Cow;
+
 /// Removes the trailing whitespace Asciidoctor removes from every line it reads (Ruby's `rstrip`),
 /// so removing it never changes what a document means.
 pub(crate) fn trim_line_end(line: &str) -> &str {
@@ -101,18 +103,19 @@ pub(crate) fn delimiter(line: &str) -> Option<Delimiter<'_>> {
 
 /// A section title written with leading `=` or `#` characters (ex. `== Title`).
 pub(crate) struct AtxSectionTitle<'a> {
+  line: &'a str,
   pub(crate) marker: &'a str,
   pub(crate) text: &'a str,
 }
 
-impl AtxSectionTitle<'_> {
+impl<'a> AtxSectionTitle<'a> {
   pub(crate) fn level(&self) -> usize {
     self.marker.len() - 1
   }
 
   /// The title with a single space after its marker.
-  pub(crate) fn format(&self) -> String {
-    format!("{} {}", self.marker, self.text)
+  pub(crate) fn format(&self) -> Cow<'a, str> {
+    join_with_space(self.line, self.marker, self.text)
   }
 }
 
@@ -132,6 +135,7 @@ pub(crate) fn atx_section_title(line: &str) -> Option<AtxSectionTitle<'_>> {
     return None;
   }
   Some(AtxSectionTitle {
+    line,
     marker: &line[..marker_len],
     text,
   })
@@ -162,17 +166,18 @@ pub(crate) fn setext_section_level(line: &str, underline: &str) -> Option<usize>
 
 /// An attribute entry (ex. `:toc: left`).
 pub(crate) struct AttributeEntry<'a> {
+  line: &'a str,
   /// The name with its colons (ex. `:toc:`).
   pub(crate) head: &'a str,
   pub(crate) value: Option<&'a str>,
 }
 
-impl AttributeEntry<'_> {
+impl<'a> AttributeEntry<'a> {
   /// The entry with a single space between its name and value.
-  pub(crate) fn format(&self) -> String {
+  pub(crate) fn format(&self) -> Cow<'a, str> {
     match self.value {
-      Some(value) => format!("{} {}", self.head, value),
-      None => self.head.to_string(),
+      Some(value) => join_with_space(self.line, self.head, value),
+      None => Cow::Borrowed(self.head),
     }
   }
 
@@ -196,10 +201,15 @@ pub(crate) fn attribute_entry(line: &str) -> Option<AttributeEntry<'_>> {
   let head_len = line.len() - name.len() + name.find(':')? + 1;
   let (head, after) = line.split_at(head_len);
   if after.is_empty() {
-    return Some(AttributeEntry { head, value: None });
+    return Some(AttributeEntry {
+      line,
+      head,
+      value: None,
+    });
   }
   let value = trim_line_start(after);
   (value.len() < after.len()).then_some(AttributeEntry {
+    line,
     head,
     value: Some(value),
   })
@@ -298,16 +308,16 @@ pub(crate) fn starts_with_directive(line: &str) -> bool {
 /// block of its own. Macros from extensions are left out, since without the extension the line
 /// starts a paragraph.
 pub(crate) fn is_block_macro(line: &str) -> bool {
-  let Some((name, rest)) = line.split_once("::") else {
+  let Some(rest) = ["image::", "video::", "audio::", "toc::"]
+    .iter()
+    .find_map(|prefix| line.strip_prefix(prefix))
+  else {
     return false;
   };
   let Some((target, _)) = rest.split_once('[') else {
     return false;
   };
-  matches!(name, "image" | "video" | "audio" | "toc")
-    && line.ends_with(']')
-    && !target.starts_with([' ', '\t'])
-    && !target.ends_with([' ', '\t'])
+  line.ends_with(']') && !target.starts_with([' ', '\t']) && !target.ends_with([' ', '\t'])
 }
 
 /// Whether the line is indented, which makes a paragraph literal.
@@ -317,16 +327,21 @@ pub(crate) fn is_indented(line: &str) -> bool {
 
 /// The marker and text of an unordered or ordered list item.
 pub(crate) struct ListItem<'a> {
+  line: &'a str,
   pub(crate) indent: &'a str,
   pub(crate) marker: &'a str,
   pub(crate) text: &'a str,
 }
 
-impl ListItem<'_> {
+impl<'a> ListItem<'a> {
   /// The item with a single space after its marker. Its indentation is kept, since it can change
   /// which item the blocks attached to a list item below it belong to.
-  pub(crate) fn format(&self) -> String {
-    format!("{}{} {}", self.indent, self.marker, self.text)
+  pub(crate) fn format(&self) -> Cow<'a, str> {
+    join_with_space(
+      self.line,
+      &self.line[..self.indent.len() + self.marker.len()],
+      self.text,
+    )
   }
 }
 
@@ -342,6 +357,7 @@ pub(crate) fn list_item(line: &str) -> Option<ListItem<'_>> {
       let rest = &trimmed[marker_len..];
       let text = trim_line_start(rest);
       (text.len() < rest.len() && !text.is_empty()).then_some(ListItem {
+        line,
         indent: &line[..line.len() - trimmed.len()],
         marker: &trimmed[..marker_len],
         text,
@@ -372,7 +388,9 @@ pub(crate) fn description_list_item(line: &str) -> Option<bool> {
   let trimmed = trim_line_start(line);
   let first = trimmed.chars().next()?;
   let bytes = trimmed.as_bytes();
-  (first.len_utf8()..bytes.len()).find_map(|index| {
+  // only a `:` or `;` can start the marker, so the line is searched for those
+  memchr::memchr2_iter(b':', b';', &bytes[first.len_utf8()..]).find_map(|offset| {
+    let index = first.len_utf8() + offset;
     let marker_len = match &bytes[index..] {
       [b':', b':', ..] => (2..=4)
         .take_while(|len| bytes.get(index + len - 1) == Some(&b':'))
@@ -464,6 +482,15 @@ fn ordered_marker_len(text: &str) -> Option<usize> {
     .take_while(|byte| matches!(byte, b'I' | b'V' | b'X' | b'i' | b'v' | b'x'))
     .count();
   (numerals > 0 && bytes.get(numerals) == Some(&b')')).then_some(numerals + 1)
+}
+
+/// Joins the text before and after a space, borrowing the line when it's already that.
+fn join_with_space<'a>(line: &'a str, before: &str, after: &str) -> Cow<'a, str> {
+  if line.len() == before.len() + 1 + after.len() && line.as_bytes()[before.len()] == b' ' {
+    Cow::Borrowed(line)
+  } else {
+    Cow::Owned(format!("{before} {after}"))
+  }
 }
 
 fn trim_line_start(text: &str) -> &str {
@@ -663,6 +690,29 @@ mod tests {
     ] {
       assert!(!is_block_macro(line), "{line}");
     }
+  }
+
+  #[test]
+  fn borrows_formatted_lines() {
+    assert!(matches!(
+      atx_section_title("== Title").unwrap().format(),
+      Cow::Borrowed(_)
+    ));
+    assert!(matches!(
+      atx_section_title("==  Title").unwrap().format(),
+      Cow::Owned(_)
+    ));
+    assert!(matches!(list_item("  * item").unwrap().format(), Cow::Borrowed(_)));
+    assert!(matches!(list_item("  *\titem").unwrap().format(), Cow::Owned(_)));
+    assert!(matches!(
+      attribute_entry(":toc: left").unwrap().format(),
+      Cow::Borrowed(_)
+    ));
+    assert!(matches!(attribute_entry(":toc:").unwrap().format(), Cow::Borrowed(_)));
+    assert!(matches!(
+      attribute_entry(":toc:  left").unwrap().format(),
+      Cow::Owned(_)
+    ));
   }
 
   #[test]

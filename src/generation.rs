@@ -231,11 +231,9 @@ impl<'a> Generator<'a, '_, '_> {
     // Asciidoctor looks for a section title before anything else, whatever the block's style
     if !state.in_list && (styles.is_discrete || top_level) {
       let title = if let Some(title) = atx_section_title(line) {
-        self.writer.line(if ignore {
-          Cow::Borrowed(line)
-        } else {
-          Cow::Owned(title.format())
-        });
+        self
+          .writer
+          .line(if ignore { Cow::Borrowed(line) } else { title.format() });
         Some((index + 1, title.level()))
       } else if let Some((underline, level)) = self.setext_underline(index, end)
         // a list item is read before a discrete title
@@ -428,7 +426,7 @@ impl<'a> Generator<'a, '_, '_> {
 
   /// Formats the line of a list item, unless that would change whether it and the line after it
   /// are read as a section title (ex. `*  item` followed by `^^^^^`).
-  fn format_list_item(&self, index: usize, end: usize, item: &ListItem, ignore: bool) -> Cow<'a, str> {
+  fn format_list_item(&self, index: usize, end: usize, item: &ListItem<'a>, ignore: bool) -> Cow<'a, str> {
     let line = self.lines[index];
     let formatted = item.format();
     let is_title_with = |text: &str| {
@@ -439,7 +437,7 @@ impl<'a> Generator<'a, '_, '_> {
     if ignore || is_title_with(line) || is_title_with(&formatted) {
       Cow::Borrowed(line)
     } else {
-      Cow::Owned(formatted)
+      formatted
     }
   }
 
@@ -542,16 +540,14 @@ impl<'a> Generator<'a, '_, '_> {
     &mut self,
     index: usize,
     end: usize,
-    entry: AttributeEntry,
+    entry: AttributeEntry<'a>,
     ignore: bool,
     state: &mut ContainerState,
   ) -> usize {
     let line = self.lines[index];
-    self.writer.line(if ignore {
-      Cow::Borrowed(line)
-    } else {
-      Cow::Owned(entry.format())
-    });
+    self
+      .writer
+      .line(if ignore { Cow::Borrowed(line) } else { entry.format() });
     let mut next = index + 1;
     if let Some(continuation) = entry.continuation() {
       while next < end && !self.lines[next].is_empty() {
